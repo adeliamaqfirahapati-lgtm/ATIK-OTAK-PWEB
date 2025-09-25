@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>INDII B'DAYSS</title>
+  <style>
+    body {
+      margin:0; font-family:Arial, sans-serif; background:linear-gradient(180deg,#081229,#142a55);
+      color:white; text-align:center; height:100vh; display:flex; justify-content:center; align-items:center;
+      overflow:hidden;
+    }
+    /* ===== Kotak amplop ===== */
+    .envelope {
+      position: relative;
+      width: 260px; height: 160px;
+      background:#f87171;
+      border:2px solid #dc2626;
+      box-shadow:0 8px 20px rgba(0,0,0,0.3);
+      cursor:pointer;
+      animation: wiggle 2s infinite;
+      display:flex; justify-content:center; align-items:center;
+    }
+    @keyframes wiggle {
+      0%,100% { transform: rotate(0deg); }
+      25% { transform: rotate(1.5deg); }
+      75% { transform: rotate(-1.5deg); }
+    }
+    /* Penutup kotak */
+    .lid {
+      position:absolute; top:0; left:0;
+      width:100%; height:50%;
+      background:#ef4444;
+      transform-origin: top center;
+      transition: transform 1s ease;
+    }
+    .open .lid {
+      transform: rotateX(180deg);
+    }
+
+    /* ===== Heart di depan amplop ===== */
+    .heart {
+      position: relative;
+      width: 30px; height: 30px;
+      background: white;
+      transform: rotate(-45deg);
+      margin-top:20px;
+      z-index:3;
+    }
+    .heart::before,
+    .heart::after {
+      content: "";
+      position: absolute;
+      width: 30px; height: 30px;
+      background: white;
+      border-radius: 50%;
+      
+    }
+    .heart::before {
+      top: -15px; left: 0;
+    }
+    .heart::after {
+      left: 15px; top: 0;
+    }
+
+    /* ===== Konten ucapan ===== */
+    #content {
+      display:none; flex-direction:column; justify-content:center; align-items:center;
+      max-width:700px; padding:20px;
+    }
+    h1 {font-size:48px; margin:16px 0;}
+    p {font-size:20px; margin:10px 0; color:#d1d5db;}
+    .cake {font-size:80px; margin:16px 0;}
+
+    /* ===== Balon ===== */
+    .balloon {
+      position:absolute; width:60px; height:80px;
+      border-radius:50% 50% 45% 45%;
+      opacity:0.8; animation:float 6s ease-in-out infinite
+    }
+    .balloon::after {
+      content:''; position:absolute; left:50%; top:80%;
+      width:2px; height:40px; background:white;
+      transform:translateX(-50%)
+    }
+    @keyframes float {
+      0%{transform:translateY(100vh) rotate(-6deg)}
+      50%{transform:translateY(50vh) rotate(6deg)}
+      100%{transform:translateY(-120px) rotate(-6deg)}
+    }
+
+    /* ===== Confetti ===== */
+    canvas {position:fixed; inset:0; pointer-events:none;}
+  </style>
+</head>
+<body>
+  <!-- Amplop -->
+  <div class="envelope" id="envelope">
+    <div class="lid"></div>
+    <div class="heart"></div>
+  </div>
+
+  <!-- Konten ucapan -->
+  <div id="content">
+    <canvas id="confetti"></canvas>
+    <h1>HEPIBIDIIII INDIIIII! 🎂</h1>
+    <img src="indi.jpg" width="200px">
+    <p>“Selamat berkepala 2 untukk youuu! 
+      Semoga di usia baru ini jadi semakin bijak, 
+      semakin kuat dalam menghadapi perjalanan hidup, 
+      dan semakin dekat dengan semua mimpi yang ingin dicapai.
+      Semakin dan semakin apa saja yang terbaikkk. 
+      Dua puluh tahun auto banyak kesempatan baru, 
+      jadi jangan disia-siakan wakk, semoga setiap
+      langkah selalu dimudahkan dan 
+      setiap harapan perlahan terwujud. 
+      Semoga kebahagiaan, kesehatan, dan keberkahan selalu membersamaii.” 💖</p>
+    <p>Kuenyaa virtual aja yak neng, soale waktu tak mengizinkan dulu untuk bertemu, wkwkwk. 
+      Intinya semoga tetap hidup dengan baik walau dunia gonjang ganjing menganjayy.</p>
+    <div class="cake">🎉🎂🎉</div>
+  </div>
+
+  <script>
+    const envelope=document.getElementById("envelope");
+    const content=document.getElementById("content");
+
+    envelope.addEventListener("click",()=>{
+      envelope.classList.add("open");
+      setTimeout(()=>{
+        envelope.style.display="none";
+        content.style.display="flex";
+        startConfetti();
+        releaseBalloons();
+      },1000);
+    });
+
+    // Confetti
+    function startConfetti(){
+      const c=document.getElementById('confetti'),ctx=c.getContext('2d');
+      function resize(){c.width=innerWidth;c.height=innerHeight}resize();addEventListener('resize',resize);
+      let confetti=[];
+      for(let i=0;i<120;i++){
+        confetti.push({x:Math.random()*c.width,y:Math.random()*c.height,vx:(Math.random()-0.5)*3,vy:Math.random()*3+2,r:Math.random()*6+3,color:`hsl(${Math.random()*360},80%,60%)`})
+      }
+      function update(){
+        ctx.clearRect(0,0,c.width,c.height);
+        confetti.forEach(p=>{
+          p.x+=p.vx;p.y+=p.vy;
+          if(p.y>c.height){p.y=-10;p.x=Math.random()*c.width;}
+          ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();
+        });
+        requestAnimationFrame(update)
+      }
+      update();
+    }
+
+    // Balloons
+    function releaseBalloons(){
+      const colors=['#ef4444','#f59e0b','#10b981','#3b82f6','#8b5cf6'];
+      for(let i=0;i<7;i++){
+        const b=document.createElement('div');
+        b.className='balloon';
+        b.style.left=Math.random()*90+'%';
+        b.style.background=colors[i%colors.length];
+        b.style.animationDuration=(5+Math.random()*4)+'s';
+        document.body.appendChild(b)
+      }
+    }
+  </script>
+</body>
+</html>
